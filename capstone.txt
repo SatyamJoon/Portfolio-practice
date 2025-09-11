@@ -1,0 +1,192 @@
+docker build -t practice:v1 .
+docker run -d --name practice-app -p 3010:3000 practice:v1
+docker images
+docker ps
+change the jenkins file add
+npm install i chokidar
+
+*RUN npm i chokidar
+docker run -d --name sonar -p 9000:9000 sonarqube:community
+
+
+pipeline {
+    agent any
+    tools {
+        jdk 'JAVA_HOME'
+    }
+    stages {
+        stage('Clean Workspace') {
+            steps {
+                cleanWs()
+            }
+        }
+        stage('Checkout from Git') {
+            steps {
+                git branch: 'main', url: 'https://github.com/Dummyboy99/Book-My-Show.git'
+                sh 'ls -la'  // Verify files after checkout
+            }
+        }
+        stage('Install Dependencies') {
+            steps {
+                sh '''
+                cd bookmyshow-app
+                ls -la  # Verify package.json exists
+                if [ -f package.json ]; then
+                    rm -rf node_modules package-lock.json  # Remove old dependencies
+                    npm i chokidar
+                    npm install  # Install fresh dependencies
+                else
+                    echo "Error: package.json not found in bookmyshow-app!"
+                    exit 1
+                fi
+                '''
+            }
+        }
+        
+        stage('Docker Build & Push') {
+            steps {
+                script {
+                    withDockerRegistry(credentialsId: 'docker', toolName: 'docker') {
+                        sh ''' 
+                        echo "Building Docker image..."
+                        docker build --no-cache -t rohank/bms:latest -f bookmyshow-app/Dockerfile bookmyshow-app
+
+                        echo "Pushing Docker image to registry..."
+                        docker push rohank/bms:latest
+                        '''
+                    }
+                }
+            }
+        }
+        stage('Deploy to Container') {
+            steps {
+                sh ''' 
+                echo "Stopping and removing old container..."
+                docker stop bms || true
+                docker rm bms || true
+
+                echo "Running new container on port 3000..."
+                docker run -d --restart=always --name bms -p 3000:3000 rohank/bms:latest
+
+                echo "Checking running containers..."
+                docker ps -a
+
+                echo "Fetching logs..."
+                sleep 5  # Give time for the app to start
+                docker logs bms
+                '''
+            }
+        }
+    }
+}
+
+
+
+git clone <URL>
+git branch feature
+git checkout feature
+git add .
+git commit -m "msg"
+git push -u origin feature
+
+ARJYABRAT DIGDARSHAN
+10:44 PM
+GitHub work
+-------------
+git clone https://github.com/akshu20791/Book-My-Show/
+cd .\Book-My-Show\
+git remote -v
+git remote remove origin
+git remote -v
+git remote add origin https://github.com/Arjyabrat/git-mile-pratice.git
+git remote -v
+git add .
+git commit -m "add"
+git push
+git push -u origin main
+git branch arjya
+git branch
+git checkout arjya
+git branch
+ls
+rm .\Jenkinsfile1 .\Jenkinsfile2
+git status
+git add .
+git commit -m "add"
+git push
+git push -u origin arjya
+
+
+
+
+
+pipeline {
+    agent any
+    tools {
+        jdk 'JAVA_HOME'
+    }
+    stages {
+        stage('Clean Workspace') {
+            steps {
+                cleanWs()
+            }
+        }
+        stage('Checkout from Git') {
+            steps {
+                git branch: 'main', url: 'https://github.com/Dummyboy99/Book-My-Show.git'
+                sh 'ls -la'  // Verify files after checkout
+            }
+        }
+        stage('Install Dependencies') {
+            steps {
+                sh '''
+                cd bookmyshow-app
+                ls -la  # Verify package.json exists
+                if [ -f package.json ]; then
+                    rm -rf node_modules package-lock.json  # Remove old dependencies
+                    npm i chokidar
+                    npm install  # Install fresh dependencies
+                else
+                    echo "Error: package.json not found in bookmyshow-app!"
+                    exit 1
+                fi
+                '''
+            }
+        }
+        
+        stage('Docker Build & Push') {
+            steps {
+                script {
+                    withDockerRegistry(credentialsId: 'docker-cred') {
+                        sh ''' 
+                        echo "Building Docker image..."
+                        docker build --no-cache -t rohankanhai51/bms:latest -f bookmyshow-app/Dockerfile bookmyshow-app
+
+                        echo "Pushing Docker image to registry..."
+                        docker push rohankanhai51/bms:latest
+                        '''
+                    }
+                }
+            }
+        }
+        stage('Deploy to Container') {
+            steps {
+                sh ''' 
+                echo "Stopping and removing old container..."
+                docker stop bms || true
+                docker rm bms || true
+
+                echo "Running new container on port 3000..."
+                docker run -d --restart=always --name bms -p 3069:3000 rohankanhai51/bms:latest
+
+                echo "Checking running containers..."
+                docker ps -a
+
+                echo "Fetching logs..."
+                sleep 5  # Give time for the app to start
+                docker logs bms
+                '''
+            }
+        }
+    }
+}
