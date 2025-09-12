@@ -13,3 +13,40 @@ grafana:
       - GF_SMTP_FROM_NAME=Grafana Alerts
     networks:
       - monitoring-net
+
+
+
+
+pipeline {
+    agent any
+
+    stages {
+        stage('Clone Repo') {
+            steps {
+                git branch: 'main', url: 'https://github.com/your/repo.git'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                script {
+                    sh 'docker build -t myapp:latest .'
+                }
+            }
+        }
+
+        stage('Run Container') {
+            steps {
+                script {
+                    sh 'docker run -d --name myapp -p 3000:3000 myapp:latest || true'
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Build Finished'
+        }
+    }
+}
